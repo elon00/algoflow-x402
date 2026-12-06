@@ -1,0 +1,7 @@
+import LeanVerify.Refinement
+namespace LeanVerify
+#print axioms algoflow_x402_paused_fail_closed
+#print axioms algoflow_x402_bad_sig_fail_closed
+#print axioms algoflow_x402_replay_rejected
+#print axioms algoflow_x402_exec_preserves_quota
+end LeanVerify
