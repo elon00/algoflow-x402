@@ -4,7 +4,8 @@ AFLOW Tokenomics and ASA Management Routes.
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
+from typing import Any
+
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
@@ -13,7 +14,7 @@ from algoflow.sdk.wallet import AlgorandWallet
 
 router = APIRouter(prefix="/api/token", tags=["Qmoosa Algo Tokenomics & ASA"])
 
-_token_manager: Optional[QmoosaAlgoTokenManager] = None
+_token_manager: QmoosaAlgoTokenManager | None = None
 
 
 def get_token_manager(request: Request) -> QmoosaAlgoTokenManager:
@@ -31,7 +32,7 @@ class MintRewardRequest(BaseModel):
 
 
 @router.get("/metrics")
-async def get_token_metrics(request: Request) -> Dict[str, Any]:
+async def get_token_metrics(request: Request) -> dict[str, Any]:
     """
     Get live AFLOW token metrics, unlimited elastic supply ceiling, and burn metrics.
     """
@@ -40,7 +41,7 @@ async def get_token_metrics(request: Request) -> Dict[str, Any]:
 
 
 @router.get("/opt-in/{address}")
-async def get_opt_in_info(address: str, request: Request) -> Dict[str, Any]:
+async def get_opt_in_info(address: str, request: Request) -> dict[str, Any]:
     """
     Get opt-in instructions and Algorand URI for Pera / Defly / Daffi wallets.
     """
@@ -57,15 +58,15 @@ async def get_opt_in_info(address: str, request: Request) -> Dict[str, Any]:
         "asset_name": metrics["asset_name"],
         "opt_in_uri": f"algorand://{address}?amount=0&asset={metrics['asset_id']}",
         "instructions": [
-            f"1. Open your Algorand wallet (Pera Wallet, Defly, or AlgoSigner).",
+            "1. Open your Algorand wallet (Pera Wallet, Defly, or AlgoSigner).",
             f"2. Opt into Asset ID #{metrics['asset_id']} ({metrics['unit_name']}).",
-            f"3. Minimum account balance requires 0.1 ALGO buffer per opted ASA.",
+            "3. Minimum account balance requires 0.1 ALGO buffer per opted ASA.",
         ],
     }
 
 
 @router.post("/mint-reward")
-async def mint_reward(payload: MintRewardRequest, request: Request) -> Dict[str, Any]:
+async def mint_reward(payload: MintRewardRequest, request: Request) -> dict[str, Any]:
     """
     Mint / disburse QALGO work reward tokens to a technician upon verified resolution.
     """
@@ -87,7 +88,7 @@ class AllowanceRequest(BaseModel):
 
 
 @router.post("/faucet")
-async def claim_participant_allowance(payload: AllowanceRequest, request: Request) -> Dict[str, Any]:
+async def claim_participant_allowance(payload: AllowanceRequest, request: Request) -> dict[str, Any]:
     """
     [PARTICIPANT FAUCET]
     Disburses starter QALGO tokens to users and service providers for transactions and fees.
@@ -108,7 +109,7 @@ class ExchangeServiceRequest(BaseModel):
 
 
 @router.get("/services")
-async def list_services(request: Request) -> List[Dict[str, Any]]:
+async def list_services(request: Request) -> list[dict[str, Any]]:
     """
     List all project services that can be unlocked by exchanging QALGO tokens.
     """
@@ -117,7 +118,7 @@ async def list_services(request: Request) -> List[Dict[str, Any]]:
 
 
 @router.post("/exchange")
-async def exchange_token_for_service(payload: ExchangeServiceRequest, request: Request) -> Dict[str, Any]:
+async def exchange_token_for_service(payload: ExchangeServiceRequest, request: Request) -> dict[str, Any]:
     """
     [TOKEN USE-CASE EXCHANGE]
     Exchanges / redeems QALGO tokens for operational services (IoT diagnostics, AI triage, audit trails).

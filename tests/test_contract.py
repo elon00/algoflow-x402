@@ -3,9 +3,10 @@ Tests for Algorand TEAL Smart Contracts and ContractBuilder.
 """
 
 import base64
+
 import pytest
+
 from algoflow.contracts.contract_builder import (
-    BountyStatus,
     EscrowContractBuilder,
 )
 from algoflow.sdk.client import AlgorandNetworkClient

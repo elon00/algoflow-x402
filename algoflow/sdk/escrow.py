@@ -4,9 +4,8 @@ Bounty Escrow Service: Deploys, funds, claims, and settles bounties on Algorand.
 
 from __future__ import annotations
 
-import hashlib
 import logging
-from typing import Any, Dict, Optional, Tuple
+from typing import Any
 
 from algosdk import account, transaction
 from algosdk.transaction import (
@@ -17,7 +16,6 @@ from algosdk.transaction import (
 )
 
 from algoflow.contracts.contract_builder import (
-    BountyStatus,
     EscrowContractBuilder,
 )
 from algoflow.sdk.client import AlgorandNetworkClient
@@ -30,12 +28,12 @@ class BountyEscrowService:
     High-level service managing Algorand bounty escrow smart contracts.
     """
 
-    def __init__(self, client: Optional[AlgorandNetworkClient] = None):
+    def __init__(self, client: AlgorandNetworkClient | None = None):
         self.client = client or AlgorandNetworkClient()
-        self._compiled_approval: Optional[bytes] = None
-        self._compiled_clear: Optional[bytes] = None
+        self._compiled_approval: bytes | None = None
+        self._compiled_clear: bytes | None = None
 
-    def ensure_compiled(self) -> Tuple[bytes, bytes]:
+    def ensure_compiled(self) -> tuple[bytes, bytes]:
         """Ensures TEAL contracts are compiled into bytecode."""
         if self._compiled_approval and self._compiled_clear:
             return self._compiled_approval, self._compiled_clear
@@ -55,8 +53,8 @@ class BountyEscrowService:
         creator_private_key: str,
         bounty_id: str,
         amount_microalgos: int,
-        deadline_round: Optional[int] = None,
-    ) -> Dict[str, Any]:
+        deadline_round: int | None = None,
+    ) -> dict[str, Any]:
         """
         Deploy and initialize a new Bounty Escrow application on Algorand.
         """
@@ -111,7 +109,7 @@ class BountyEscrowService:
         creator_private_key: str,
         app_id: int,
         amount_microalgos: int,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """
         Atomic Group Transaction:
         Txn 0: PaymentTxn (Funds the smart contract address with ALGO + MBR)
@@ -161,7 +159,7 @@ class BountyEscrowService:
         self,
         technician_private_key: str,
         app_id: int,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """
         Technician claims the bounty by calling 'claim'.
         """
@@ -191,7 +189,7 @@ class BountyEscrowService:
         technician_private_key: str,
         app_id: int,
         evidence_hash_hex: str,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """
         Technician submits completion proof / evidence hash (SHA-256).
         """
@@ -222,7 +220,7 @@ class BountyEscrowService:
         creator_private_key: str,
         app_id: int,
         technician_address: str,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """
         Creator verifies completion and calls 'release'.
         Smart contract executes an inner payment transaction to transfer the escrowed microAlgos
@@ -255,7 +253,7 @@ class BountyEscrowService:
             "payout_recipient": technician_address,
         }
 
-    def get_bounty_state(self, app_id: int) -> Dict[str, Any]:
+    def get_bounty_state(self, app_id: int) -> dict[str, Any]:
         """
         Query Algorand node for application state and decode variables.
         """

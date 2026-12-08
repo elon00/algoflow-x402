@@ -7,7 +7,7 @@ from __future__ import annotations
 import base64
 import logging
 import os
-from typing import Any, Dict, Optional, Tuple
+from typing import Any
 
 from algosdk import transaction
 from algosdk.v2client import algod, indexer
@@ -57,11 +57,11 @@ class AlgorandNetworkClient:
 
     def __init__(
         self,
-        network: Optional[str] = None,
-        algod_url: Optional[str] = None,
-        algod_token: Optional[str] = None,
-        indexer_url: Optional[str] = None,
-        indexer_token: Optional[str] = None,
+        network: str | None = None,
+        algod_url: str | None = None,
+        algod_token: str | None = None,
+        indexer_url: str | None = None,
+        indexer_token: str | None = None,
     ):
         # Default network is configurable via ALGORAND_NETWORK env var; defaults to mainnet as requested
         self.network = (network or os.getenv("ALGORAND_NETWORK", "mainnet")).lower()
@@ -72,8 +72,8 @@ class AlgorandNetworkClient:
         self.indexer_url = indexer_url or os.getenv("INDEXER_URL") or cfg.get("indexer_url", "")
         self.indexer_token = indexer_token or os.getenv("INDEXER_TOKEN", cfg.get("indexer_token", ""))
 
-        self.algod_client: Optional[algod.AlgodClient] = None
-        self.indexer_client: Optional[indexer.IndexerClient] = None
+        self.algod_client: algod.AlgodClient | None = None
+        self.indexer_client: indexer.IndexerClient | None = None
 
         self._init_clients()
 
@@ -89,7 +89,7 @@ class AlgorandNetworkClient:
             except Exception as e:
                 logger.warning(f"Could not initialize Indexer client ({self.indexer_url}): {e}")
 
-    def get_network_info(self) -> Dict[str, Any]:
+    def get_network_info(self) -> dict[str, Any]:
         """Returns network configuration, explorer URLs, and node endpoints."""
         cfg = NETWORKS.get(self.network, NETWORKS["mainnet"])
         return {
@@ -103,7 +103,7 @@ class AlgorandNetworkClient:
             "faucet_url": cfg.get("faucet_url", None),
         }
 
-    def get_status(self) -> Dict[str, Any]:
+    def get_status(self) -> dict[str, Any]:
         """Queries node health, current round, and consensus version."""
         if not self.algod_client:
             return {"connected": False, "error": "Algod not initialized"}
@@ -125,7 +125,7 @@ class AlgorandNetworkClient:
                 "error": str(e),
             }
 
-    def get_account_balance(self, address: str) -> Dict[str, Any]:
+    def get_account_balance(self, address: str) -> dict[str, Any]:
         """Retrieves account balance in microAlgos and ALGO."""
         if not self.algod_client:
             return {"address": address, "amount_microalgos": 0, "amount_algo": 0.0}
@@ -151,7 +151,7 @@ class AlgorandNetworkClient:
                 "error": str(e),
             }
 
-    def compile_teal(self, source_code: str) -> Tuple[bytes, str]:
+    def compile_teal(self, source_code: str) -> tuple[bytes, str]:
         """
         Compiles TEAL source code using Algod node.
         Returns (bytecode_bytes, hash_base32)
@@ -177,7 +177,7 @@ class AlgorandNetworkClient:
             raise RuntimeError("Algod client not available to send transaction")
         return self.algod_client.send_transaction(signed_tx)
 
-    def wait_for_confirmation(self, txid: str, max_rounds: int = 5) -> Dict[str, Any]:
+    def wait_for_confirmation(self, txid: str, max_rounds: int = 5) -> dict[str, Any]:
         """Blocks until the transaction is confirmed or timeout."""
         if not self.algod_client:
             raise RuntimeError("Algod client not available")

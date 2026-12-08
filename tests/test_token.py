@@ -4,12 +4,10 @@ Tests for Qmoosa Algo (QALGO) Token, Unlimited Supply Model, Faucet, and Service
 
 import pytest
 from fastapi.testclient import TestClient
+
 from algoflow.api.app import create_app
 from algoflow.sdk.token import (
     MAX_AVM_SUPPLY_UNITS,
-    TOKEN_ASSET_NAME,
-    TOKEN_DECIMALS,
-    TOKEN_UNIT_NAME,
     QmoosaAlgoTokenManager,
 )
 

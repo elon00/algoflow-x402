@@ -7,13 +7,11 @@ from __future__ import annotations
 
 import hashlib
 import logging
-from typing import Any, Dict, Optional, Tuple
+from typing import Any
 
-from algosdk import account, transaction
 from algosdk.transaction import AssetConfigTxn, AssetTransferTxn
 
 from algoflow.sdk.client import AlgorandNetworkClient
-from algoflow.sdk.wallet import AlgorandWallet
 
 logger = logging.getLogger("algoflow.sdk.token")
 
@@ -32,13 +30,13 @@ class QmoosaAlgoTokenManager:
     Manages Qmoosa Algo (QALGO) Algorand Standard Asset creation, opt-ins, transfers, and tokenomics metrics.
     """
 
-    def __init__(self, client: Optional[AlgorandNetworkClient] = None, asset_id: Optional[int] = None):
+    def __init__(self, client: AlgorandNetworkClient | None = None, asset_id: int | None = None):
         self.client = client or AlgorandNetworkClient()
         self.asset_id = asset_id or 3726918206  # Live Confirmed Algorand MainNet QALGO Asset ID
         self._total_emitted = 25_000_000_000_000  # 25,000,000 QALGO initially circulating
         self._total_burned = 1_250_000_000_000    # 1,250,000 QALGO burned via x402 gateway fees
 
-    def get_token_metrics(self) -> Dict[str, Any]:
+    def get_token_metrics(self) -> dict[str, Any]:
         """Returns live tokenomics and supply specifications."""
         circulating_units = self._total_emitted - self._total_burned
         return {
@@ -61,8 +59,8 @@ class QmoosaAlgoTokenManager:
     def build_create_asa_transaction(
         self,
         creator_address: str,
-        reserve_address: Optional[str] = None,
-        manager_address: Optional[str] = None,
+        reserve_address: str | None = None,
+        manager_address: str | None = None,
     ) -> AssetConfigTxn:
         """
         Builds the transaction that mints the AFLOW ASA on Algorand.
@@ -103,7 +101,7 @@ class QmoosaAlgoTokenManager:
             index=self.asset_id,
         )
 
-    def mint_work_reward(self, recipient: str, amount_whole: float) -> Dict[str, Any]:
+    def mint_work_reward(self, recipient: str, amount_whole: float) -> dict[str, Any]:
         """
         Records emission of AFLOW work tokens to a technician upon verified resolution.
         """
@@ -122,7 +120,7 @@ class QmoosaAlgoTokenManager:
         self,
         recipient_address: str,
         role: str = "SERVICE_PROVIDER",
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """
         Disburses free starter QALGO tokens to users and service providers
         so they can immediately transact, opt-in, and participate with zero friction.
@@ -150,7 +148,7 @@ class QmoosaAlgoTokenManager:
             "message": f"Welcome allowance of {amount_whole} {TOKEN_UNIT_NAME} credited for transaction fees and participation.",
         }
 
-    SERVICES_CATALOG: Dict[str, Dict[str, Any]] = {
+    SERVICES_CATALOG: dict[str, dict[str, Any]] = {
         "IOT_DIAGNOSTICS": {
             "service_key": "IOT_DIAGNOSTICS",
             "name": "IoT Telemetry & Vibrational FFT Diagnostics",
@@ -182,7 +180,7 @@ class QmoosaAlgoTokenManager:
     }
 
 
-    def get_service_catalog(self) -> list[Dict[str, Any]]:
+    def get_service_catalog(self) -> list[dict[str, Any]]:
         """Returns list of exchangeable project services."""
         return list(self.SERVICES_CATALOG.values())
 
@@ -190,7 +188,7 @@ class QmoosaAlgoTokenManager:
         self,
         service_key: str,
         user_address: str,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """
         Exchanges / redeems QALGO tokens directly for operational platform services.
         50% of exchanged tokens are burned (deflationary sink); 50% fund maintenance reserves.
@@ -224,7 +222,7 @@ class QmoosaAlgoTokenManager:
             "message": f"Successfully exchanged {cost_whole} {TOKEN_UNIT_NAME} for {service['name']}. Access granted!",
         }
 
-    def burn_gateway_fees(self, fee_units: int) -> Dict[str, Any]:
+    def burn_gateway_fees(self, fee_units: int) -> dict[str, Any]:
         """
         Burns QALGO tokens derived from x402 microsettlement paywalls.
         """

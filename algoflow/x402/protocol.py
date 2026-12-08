@@ -8,7 +8,8 @@ from __future__ import annotations
 import secrets
 import time
 import urllib.parse
-from typing import Any, Dict, Optional
+from typing import Any
+
 from pydantic import BaseModel, Field
 
 # Standard HTTP 402 Headers for Algorand
@@ -62,10 +63,10 @@ class X402PaymentChallenge(BaseModel):
             uri += f"&asset={self.asset_id}"
         return uri
 
-    def to_headers(self) -> Dict[str, str]:
+    def to_headers(self) -> dict[str, str]:
         """Convert challenge into HTTP 402 response headers."""
         return {
-            "WWW-Authenticate": f'X-402-Algorand realm="AlgoFlow x402 Gateway"',
+            "WWW-Authenticate": 'X-402-Algorand realm="AlgoFlow x402 Gateway"',
             X402_HEADER_VERSION: self.version,
             X402_HEADER_BLOCKCHAIN: self.blockchain,
             X402_HEADER_NETWORK: self.network,
@@ -76,7 +77,7 @@ class X402PaymentChallenge(BaseModel):
             X402_HEADER_EXPIRES: str(self.expires_at),
         }
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         """Dictionary representation suitable for JSON responses."""
         return {
             "status": 402,
@@ -100,7 +101,7 @@ class X402PaymentChallenge(BaseModel):
             "instructions": [
                 f"1. Send {self.amount_microalgos} microAlgos to {self.receiver} on Algorand {self.network}.",
                 f"2. Include the exact string '{self.required_note}' in the transaction Note field.",
-                f"3. Resend this HTTP request including header 'X-402-Payment-Authorization: txid=<YOUR_TXID>' or 'Authorization: X-402 txid=<YOUR_TXID>'.",
+                "3. Resend this HTTP request including header 'X-402-Payment-Authorization: txid=<YOUR_TXID>' or 'Authorization: X-402 txid=<YOUR_TXID>'.",
             ],
         }
 
@@ -110,13 +111,13 @@ class X402VerificationResult(BaseModel):
     Result of verifying an Algorand payment transaction.
     """
     valid: bool
-    txid: Optional[str] = None
-    sender: Optional[str] = None
-    receiver: Optional[str] = None
-    amount_microalgos: Optional[int] = None
-    confirmed_round: Optional[int] = None
-    challenge: Optional[str] = None
-    error: Optional[str] = None
+    txid: str | None = None
+    sender: str | None = None
+    receiver: str | None = None
+    amount_microalgos: int | None = None
+    confirmed_round: int | None = None
+    challenge: str | None = None
+    error: str | None = None
 
 
 class X402PaymentReceipt(BaseModel):
@@ -132,7 +133,7 @@ class X402PaymentReceipt(BaseModel):
     confirmed_round: int
     verified_at: int = Field(default_factory=lambda: int(time.time()))
 
-    def to_headers(self) -> Dict[str, str]:
+    def to_headers(self) -> dict[str, str]:
         return {
             X402_HEADER_SETTLEMENT_STATUS: self.settlement_status,
             X402_HEADER_TXID: self.txid,

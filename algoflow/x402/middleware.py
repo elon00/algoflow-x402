@@ -4,10 +4,9 @@ FastAPI & ASGI Middleware for x402 Algorand Payment Required Protocol.
 
 from __future__ import annotations
 
-import json
 import logging
 import re
-from typing import Callable, Dict, List, Optional
+from collections.abc import Callable
 
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
@@ -15,8 +14,6 @@ from starlette.responses import JSONResponse, Response
 
 from algoflow.x402.protocol import (
     X402_HEADER_PAYMENT_AUTH,
-    X402_HEADER_SETTLEMENT_STATUS,
-    X402_HEADER_TXID,
     X402PaymentChallenge,
     X402PaymentReceipt,
 )
@@ -37,7 +34,7 @@ class X402PaymentMiddleware(BaseHTTPMiddleware):
         verifier: AlgorandPaymentVerifier,
         receiver_address: str,
         network: str = "mainnet",
-        protected_routes: Optional[Dict[str, int]] = None,
+        protected_routes: dict[str, int] | None = None,
     ):
         super().__init__(app)
         self.verifier = verifier
@@ -134,7 +131,7 @@ class X402PaymentMiddleware(BaseHTTPMiddleware):
 
         return response
 
-    def _extract_txid(self, header_value: str) -> Optional[str]:
+    def _extract_txid(self, header_value: str) -> str | None:
         """
         Extracts txid from header:
         - 'txid=VGP4...'

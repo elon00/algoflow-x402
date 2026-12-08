@@ -7,7 +7,6 @@ from __future__ import annotations
 import logging
 import os
 from pathlib import Path
-from typing import Optional
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -32,9 +31,9 @@ DEFAULT_RECEIVER_ADDRESS = os.getenv(
 
 
 def create_app(
-    network_name: Optional[str] = None,
-    demo_mode: Optional[bool] = None,
-    receiver_address: Optional[str] = None,
+    network_name: str | None = None,
+    demo_mode: bool | None = None,
+    receiver_address: str | None = None,
 ) -> FastAPI:
     """
     Creates and configures the AlgoFlow x402 FastAPI application.

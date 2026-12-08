@@ -3,7 +3,7 @@ Tests for x402 Algorand Protocol Specification & Payment Verifier.
 """
 
 import time
-import pytest
+
 from algoflow.x402.protocol import (
     X402_HEADER_AMOUNT,
     X402_HEADER_BLOCKCHAIN,

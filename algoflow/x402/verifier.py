@@ -7,9 +7,9 @@ from __future__ import annotations
 import base64
 import logging
 import time
-from typing import Any, Dict, Optional, Set
+from typing import Any
 
-from algoflow.x402.protocol import X402PaymentReceipt, X402VerificationResult
+from algoflow.x402.protocol import X402VerificationResult
 
 logger = logging.getLogger("algoflow.x402.verifier")
 
@@ -22,8 +22,8 @@ class AlgorandPaymentVerifier:
 
     def __init__(
         self,
-        algod_client: Optional[Any] = None,
-        indexer_client: Optional[Any] = None,
+        algod_client: Any | None = None,
+        indexer_client: Any | None = None,
         network: str = "testnet",
         demo_mode: bool = False,
     ):
@@ -31,8 +31,8 @@ class AlgorandPaymentVerifier:
         self.indexer = indexer_client
         self.network = network
         self.demo_mode = demo_mode
-        self._used_txids: Set[str] = set()
-        self._active_challenges: Dict[str, Dict[str, Any]] = {}
+        self._used_txids: set[str] = set()
+        self._active_challenges: dict[str, dict[str, Any]] = {}
 
     def register_challenge(
         self,
@@ -51,7 +51,7 @@ class AlgorandPaymentVerifier:
             "created_at": int(time.time()),
         }
 
-    def get_challenge(self, challenge: str) -> Optional[Dict[str, Any]]:
+    def get_challenge(self, challenge: str) -> dict[str, Any] | None:
         """Get challenge details if still valid."""
         chal = self._active_challenges.get(challenge)
         if not chal:
@@ -66,7 +66,7 @@ class AlgorandPaymentVerifier:
         txid: str,
         expected_receiver: str,
         expected_amount: int,
-        expected_challenge: Optional[str] = None,
+        expected_challenge: str | None = None,
     ) -> X402VerificationResult:
         """
         Verify that txid represents a confirmed payment meeting the x402 criteria.
@@ -200,5 +200,5 @@ class AlgorandPaymentVerifier:
             return X402VerificationResult(
                 valid=False,
                 txid=clean_txid,
-                error=f"Failed to verify transaction on Algorand: {str(ex)}",
+                error=f"Failed to verify transaction on Algorand: {ex!s}",
             )

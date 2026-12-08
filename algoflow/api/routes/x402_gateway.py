@@ -5,12 +5,12 @@ x402 Protocol Gateway & Protected Paywall Endpoints.
 from __future__ import annotations
 
 import time
-from typing import Any, Dict, Optional
-from fastapi import APIRouter, HTTPException, Query, Request
+from typing import Any
+
+from fastapi import APIRouter, Query, Request
 from pydantic import BaseModel, Field
 
 from algoflow.x402.protocol import (
-    X402_HEADER_PAYMENT_AUTH,
     X402PaymentChallenge,
 )
 
@@ -25,11 +25,11 @@ class ChallengeRequest(BaseModel):
 class VerifyTxRequest(BaseModel):
     txid: str = Field(..., description="Algorand transaction ID to verify")
     expected_amount_microalgos: int = Field(default=10_000)
-    expected_challenge: Optional[str] = None
+    expected_challenge: str | None = None
 
 
 @router.post("/api/x402/challenge")
-async def create_challenge(payload: ChallengeRequest, request: Request) -> Dict[str, Any]:
+async def create_challenge(payload: ChallengeRequest, request: Request) -> dict[str, Any]:
     """
     Generate an explicit x402 Algorand payment challenge with QR URI and nonce.
     """
@@ -55,7 +55,7 @@ async def create_challenge(payload: ChallengeRequest, request: Request) -> Dict[
 
 
 @router.post("/api/x402/verify")
-async def verify_tx(payload: VerifyTxRequest, request: Request) -> Dict[str, Any]:
+async def verify_tx(payload: VerifyTxRequest, request: Request) -> dict[str, Any]:
     """
     Manually verify an Algorand transaction ID against x402 payment requirements.
     """
@@ -78,7 +78,7 @@ async def verify_tx(payload: VerifyTxRequest, request: Request) -> Dict[str, Any
 # -----------------------------------------------------------------------------
 
 @router.get("/api/protected/diagnostics")
-async def get_diagnostics(request: Request, asset_id: str = Query("HVAC-UNIT-42")) -> Dict[str, Any]:
+async def get_diagnostics(request: Request, asset_id: str = Query("HVAC-UNIT-42")) -> dict[str, Any]:
     """
     [x402 PROTECTED - 0.01 ALGO]
     Returns machine telemetry, vibrational FFT analysis, and predictive failure horizon.
@@ -106,7 +106,7 @@ async def get_diagnostics(request: Request, asset_id: str = Query("HVAC-UNIT-42"
 async def get_ai_triage(
     request: Request,
     issue_text: str = Query("Optical door sensor on elevator 3 misfires during rush hour"),
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """
     [x402 PROTECTED - 0.05 ALGO]
     AI agent triage analyzing root causes, OEM part numbers, and SLA urgency.
@@ -134,7 +134,7 @@ async def get_ai_triage(
 
 
 @router.get("/api/protected/audit-report")
-async def get_audit_report(request: Request, report_id: str = Query("AUDIT-2026-Q3")) -> Dict[str, Any]:
+async def get_audit_report(request: Request, report_id: str = Query("AUDIT-2026-Q3")) -> dict[str, Any]:
     """
     [x402 PROTECTED - 0.10 ALGO]
     Cryptographically verifiable maintenance audit trail committed on Algorand.
