@@ -4,13 +4,13 @@ Integration tests for FastAPI endpoints and x402 payment enforcement.
 
 import pytest
 from fastapi.testclient import TestClient
+
 from algoflow.api.app import create_app
 from algoflow.x402.protocol import (
     X402_HEADER_AMOUNT,
     X402_HEADER_BLOCKCHAIN,
     X402_HEADER_NETWORK,
     X402_HEADER_PAYMENT_AUTH,
-    X402_HEADER_RECEIVER,
     X402_HEADER_SETTLEMENT_STATUS,
     X402_HEADER_TXID,
 )

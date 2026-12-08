@@ -7,17 +7,18 @@ from __future__ import annotations
 import hashlib
 import time
 import uuid
-from typing import Any, Dict, List, Optional
+from typing import Any
+
 from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
-from algoflow.contracts.contract_builder import BountyStatus, EscrowContractBuilder
+from algoflow.contracts.contract_builder import EscrowContractBuilder
 from algoflow.sdk.wallet import AlgorandWallet
 
 router = APIRouter(prefix="/api/bounties", tags=["Bounties & Escrow"])
 
 # In-memory store initialized with realistic initial bounties
-BOUNTIES_STORE: Dict[str, Dict[str, Any]] = {}
+BOUNTIES_STORE: dict[str, dict[str, Any]] = {}
 
 
 def _init_seed_data(mainnet_receiver: str):
@@ -96,7 +97,7 @@ class CreateBountyRequest(BaseModel):
     priority: str = Field(default="MEDIUM")
     location: str = Field(default="Main Facility")
     amount_algo: float = Field(..., gt=0)
-    creator_address: Optional[str] = None
+    creator_address: str | None = None
 
 
 class ClaimBountyRequest(BaseModel):
@@ -106,19 +107,19 @@ class ClaimBountyRequest(BaseModel):
 class ResolveBountyRequest(BaseModel):
     technician_address: str = Field(..., min_length=58, max_length=58)
     resolution_notes: str = Field(..., min_length=5)
-    evidence_data: Optional[str] = Field(default=None, description="Raw text, base64 image, or link to calculate SHA-256 hash")
+    evidence_data: str | None = Field(default=None, description="Raw text, base64 image, or link to calculate SHA-256 hash")
 
 
 class ReleaseBountyRequest(BaseModel):
-    creator_address: Optional[str] = None
+    creator_address: str | None = None
 
 
 @router.get("")
 async def list_bounties(
     request: Request,
-    status: Optional[str] = Query(None, description="Filter by status: OPEN, CLAIMED, RESOLVED, CLOSED"),
-    category: Optional[str] = Query(None),
-) -> List[Dict[str, Any]]:
+    status: str | None = Query(None, description="Filter by status: OPEN, CLAIMED, RESOLVED, CLOSED"),
+    category: str | None = Query(None),
+) -> list[dict[str, Any]]:
     """List all registered bounties on AlgoFlow."""
     _init_seed_data(request.app.state.receiver_address)
     results = list(BOUNTIES_STORE.values())
@@ -134,7 +135,7 @@ async def list_bounties(
 
 
 @router.post("")
-async def create_bounty(payload: CreateBountyRequest, request: Request) -> Dict[str, Any]:
+async def create_bounty(payload: CreateBountyRequest, request: Request) -> dict[str, Any]:
     """
     Create a new bounty and register it with Algorand escrow.
     """
@@ -177,7 +178,7 @@ async def create_bounty(payload: CreateBountyRequest, request: Request) -> Dict[
 
 
 @router.get("/{bounty_id}")
-async def get_bounty(bounty_id: str, request: Request) -> Dict[str, Any]:
+async def get_bounty(bounty_id: str, request: Request) -> dict[str, Any]:
     """Get single bounty details by ID."""
     _init_seed_data(request.app.state.receiver_address)
     bounty = BOUNTIES_STORE.get(bounty_id)
@@ -187,7 +188,7 @@ async def get_bounty(bounty_id: str, request: Request) -> Dict[str, Any]:
 
 
 @router.post("/{bounty_id}/claim")
-async def claim_bounty(bounty_id: str, payload: ClaimBountyRequest, request: Request) -> Dict[str, Any]:
+async def claim_bounty(bounty_id: str, payload: ClaimBountyRequest, request: Request) -> dict[str, Any]:
     """Technician claims an open bounty."""
     _init_seed_data(request.app.state.receiver_address)
     bounty = BOUNTIES_STORE.get(bounty_id)
@@ -209,7 +210,7 @@ async def claim_bounty(bounty_id: str, payload: ClaimBountyRequest, request: Req
 
 
 @router.post("/{bounty_id}/resolve")
-async def resolve_bounty(bounty_id: str, payload: ResolveBountyRequest, request: Request) -> Dict[str, Any]:
+async def resolve_bounty(bounty_id: str, payload: ResolveBountyRequest, request: Request) -> dict[str, Any]:
     """Technician submits completion proof and commits SHA-256 evidence hash."""
     _init_seed_data(request.app.state.receiver_address)
     bounty = BOUNTIES_STORE.get(bounty_id)
@@ -233,7 +234,7 @@ async def resolve_bounty(bounty_id: str, payload: ResolveBountyRequest, request:
 
 
 @router.post("/{bounty_id}/release")
-async def release_bounty(bounty_id: str, payload: ReleaseBountyRequest, request: Request) -> Dict[str, Any]:
+async def release_bounty(bounty_id: str, payload: ReleaseBountyRequest, request: Request) -> dict[str, Any]:
     """Creator verifies resolution and triggers atomic payment release on Algorand."""
     _init_seed_data(request.app.state.receiver_address)
     bounty = BOUNTIES_STORE.get(bounty_id)

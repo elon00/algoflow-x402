@@ -4,7 +4,6 @@ Algorand Wallet & Cryptographic Key Management.
 
 from __future__ import annotations
 
-from typing import Optional, Tuple
 from algosdk import account, encoding, mnemonic
 
 
@@ -14,7 +13,7 @@ class AlgorandWallet:
     """
 
     @classmethod
-    def generate(cls) -> Tuple[str, str, str]:
+    def generate(cls) -> tuple[str, str, str]:
         """
         Generate a new fresh Algorand account.
         Returns (private_key, address, 25_word_mnemonic)
@@ -24,7 +23,7 @@ class AlgorandWallet:
         return private_key, address, passphrase
 
     @classmethod
-    def from_mnemonic(cls, passphrase: str) -> Tuple[str, str]:
+    def from_mnemonic(cls, passphrase: str) -> tuple[str, str]:
         """
         Recover private key and address from a 25-word Algorand mnemonic.
         """

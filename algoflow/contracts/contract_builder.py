@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import base64
 import enum
-from typing import Any, Dict, Optional, Tuple
+from typing import Any
 
 from algosdk import logic
 from algosdk.transaction import StateSchema
@@ -94,11 +94,11 @@ class EscrowContractBuilder:
         return logic.get_application_address(app_id)
 
     @classmethod
-    def parse_global_state(cls, raw_state: list[Dict[str, Any]]) -> Dict[str, Any]:
+    def parse_global_state(cls, raw_state: list[dict[str, Any]]) -> dict[str, Any]:
         """
         Decodes raw key-value pairs returned by Algod / Indexer global state.
         """
-        parsed: Dict[str, Any] = {}
+        parsed: dict[str, Any] = {}
         for item in raw_state:
             key_raw = item.get("key", "")
             try:

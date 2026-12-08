@@ -4,7 +4,8 @@ Network status and wallet management routes.
 
 from __future__ import annotations
 
-from typing import Any, Dict, Optional
+from typing import Any
+
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
@@ -18,7 +19,7 @@ class SwitchNetworkRequest(BaseModel):
 
 
 @router.get("")
-async def get_network_status(request: Request) -> Dict[str, Any]:
+async def get_network_status(request: Request) -> dict[str, Any]:
     """
     Get live Algorand node status, current round height, and explorer endpoints.
     """
@@ -37,7 +38,7 @@ async def get_network_status(request: Request) -> Dict[str, Any]:
 
 
 @router.post("/switch")
-async def switch_network(payload: SwitchNetworkRequest, request: Request) -> Dict[str, Any]:
+async def switch_network(payload: SwitchNetworkRequest, request: Request) -> dict[str, Any]:
     """
     Switch active blockchain network between MainNet and TestNet.
     """
@@ -60,7 +61,7 @@ async def switch_network(payload: SwitchNetworkRequest, request: Request) -> Dic
 
 
 @router.get("/wallet/generate")
-async def generate_wallet() -> Dict[str, Any]:
+async def generate_wallet() -> dict[str, Any]:
     """
     Generate a brand new Algorand 25-word mnemonic and public address.
     """
@@ -73,7 +74,7 @@ async def generate_wallet() -> Dict[str, Any]:
 
 
 @router.get("/wallet/balance/{address}")
-async def get_balance(address: str, request: Request) -> Dict[str, Any]:
+async def get_balance(address: str, request: Request) -> dict[str, Any]:
     """
     Query real-time on-chain balance on active Algorand network.
     """
